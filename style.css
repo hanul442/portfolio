@@ -302,4 +302,5 @@ p:has(>.mail)+p:has(>.mail){margin-top:8px!important}
 .more .pts li,.more .steps li{font-size:16px}
 .more .bars{margin-top:18px}
 .text>h3+.more,.text>h3+.sum{margin-top:20px}
-@media(min-width:760px){.nums:not(.n2):not(.n3) dd{font-size:34px}}
+@media(min-width:760px){.nums:not(.n2):not(.n3) dd{font-size:24px}}
+@media(min-width:920px){.nums:not(.n2):not(.n3) dd{font-size:30px}}

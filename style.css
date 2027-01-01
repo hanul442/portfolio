@@ -31,9 +31,9 @@ img{display:block;width:100%}
 .face{position:absolute;inset:0;overflow:hidden;border-radius:min(4.6vw,26px);backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .face img,.face svg,.hero img,.hero svg{position:absolute;inset:0;width:100%;height:100%}
 .face img,.hero img{object-fit:cover;pointer-events:none}
-.lv{transition:opacity .35s linear;pointer-events:none}
-.face .lv,.hero .lv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-#bc .lv{width:100%}
+.alive{transition:opacity .35s linear;pointer-events:none}
+.face .alive,.hero .alive{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#bc .alive{width:100%}
 .rear{display:flex;flex-direction:column;justify-content:center;padding:26px 28px;transform:rotateY(180deg)}
 .rear b{font-size:clamp(30px,8vw,44px);font-weight:900;line-height:1.1;letter-spacing:-.03em}
 .rear .sub{margin-top:10px;font-size:17px;line-height:1.45}

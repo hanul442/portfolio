@@ -262,7 +262,7 @@ const LIVE = (() => {
     const cv = document.createElement('canvas'), me = now = { box, cv, raf: 0 }, img = box.querySelector('img');
     const w = Math.min(1440, Math.round((box.clientWidth || 360) * Math.min(2.5, devicePixelRatio || 1)));
     cv.width = w; cv.height = Math.round(w * 904 / 1440);
-    cv.className = 'lv';
+    cv.className = 'alive';
     cv.style.opacity = 0;
     const g = cv.getContext('2d');
     if (!g) { now = null; return; }
@@ -284,7 +284,7 @@ const LIVE = (() => {
     const api = { dragged: false, rx: 0, ry: 0, hold() {}, wake() {}, sleep() {} };
     if (calm) return api;
     const f = field('card'), mk = el.querySelector('.mk'), ln = el.querySelector('.ln');
-    f.cv.className = 'bg lv'; f.cv.style.opacity = 0;
+    f.cv.className = 'bg alive'; f.cv.style.opacity = 0;
     el.querySelector('.bg').after(f.cv);
     let x = 0, y = 0, vx = 0, vy = 0, px = .5, py = .5, pk = 0, t = 0, last = 0, raf = 0, hand = null, down = null, held = false, tip = null, base = null;
     const aim = e => {

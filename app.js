@@ -10,12 +10,21 @@
   const art = id => `<img src="c-${id}.jpg" alt="" draggable="false">`;
 
   // 카드 만들기: 앞면은 그림, 뒷면은 제목
-  let flipped = null;
+  let flipped = null, entering = false;
+  // 멈춰 선 맨 앞 카드, 또는 열어 둔 글의 첫 그림만 움직인다
+  const settle = () => {
+    if (entering || document.hidden || !app.hidden) return LIVE.off();
+    if (open) return LIVE.on(open.querySelector('.hero'), open.id);
+    const i = list[mod(Math.round(pos), list.length)], c = cards[i];
+    if (view !== 'cards' || raf || y0 !== null && moved || flipped === c) return LIVE.off();
+    LIVE.on(c.querySelector('.face'), arts[i].id);
+  };
   const flip = c => {
     if (flipped === c) return;
     flipped?.classList.remove('back');
     flipped = c;
     c?.classList.add('back');
+    settle();
   };
   const cards = arts.map((a, i) => {
     const d = a.dataset, c = document.createElement('a'), name = a.querySelector('h2').textContent;
@@ -84,13 +93,13 @@
     const dt = Math.min(.04, (t - last) / 1000 || .016);
     last = t;
     pos += (goal - pos) * (1 - Math.exp(-dt * speed));
-    if (Math.abs(goal - pos) < .002) { pos = goal; raf = 0; speed = 11; draw(); return; }
+    if (Math.abs(goal - pos) < .002) { pos = goal; raf = 0; speed = 11; draw(); settle(); return; }
     draw();
     raf = requestAnimationFrame(tick);
   };
   const run = () => {
     if (calm) { pos = goal; draw(); return; }
-    if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); }
+    if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); settle(); }
   };
   const turnTo = i => {
     const n = list.length;
@@ -112,6 +121,7 @@
     cancelAnimationFrame(raf); raf = 0;
     pos = goal = 0;
     draw();
+    settle();
     if (!calm) deck.animate?.([{ filter: 'blur(14px)', opacity: .2 }, { filter: 'blur(0px)', opacity: 1 }], { duration: 380, easing: 'cubic-bezier(.2,.7,.2,1)' });
   };
   for (const g of ['전체', ...new Set(arts.map(a => a.dataset.g))]) {
@@ -138,6 +148,7 @@
     yl = e.clientY; tl = e.timeStamp;
     pos = goal = p0 + dy / (H * 1.1);
     draw();
+    settle();
   });
   const drop = () => {
     if (y0 === null) return;
@@ -175,19 +186,24 @@
   const clear = el => el.getAnimations?.().forEach(a => a.cancel());
 
   const enter = async () => {
+    entering = true;
     pos = goal - 3.2; speed = 4.2; draw();
     anim(intro.querySelector('p'), [{ opacity: 1 }, { opacity: 0 }], 160, 'linear');
     for (const el of bc.querySelectorAll('span,.mk')) anim(el, [{ opacity: 1 }, { opacity: 0, offset: .55 }, { opacity: 0 }], 850, 'ease-in');
-    const r = bc.getBoundingClientRect();
-    const dx = innerWidth / 2 - (r.left + r.width * .15), dy = innerHeight / 2 - (r.top + r.height * .62);
-    const k = 9 * Math.max(innerWidth / r.width, innerHeight / r.height);
-    setTimeout(run, calm ? 0 : 560);
-    await anim(bc, [{ transform: 'none' }, { transform: `translate(${dx}px,${dy}px) scale(${k})` }], 850, 'cubic-bezier(.75,0,.6,1)');
+    // 카드의 왼쪽 아래 짙은 곳이 화면 가운데로 오도록 다가간다
+    tilt.hold();
+    const w = bc.offsetWidth, h = bc.offsetHeight, cx = bc.offsetLeft + w / 2, cy = bc.offsetTop + h / 2;
+    const k = 9 * Math.max(innerWidth / w, innerHeight / h);
+    const dx = innerWidth / 2 - cx + k * w * .35, dy = innerHeight / 2 - cy - k * h * .12;
+    const at = (rx, ry, x, y, s) => `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg) translate(${x}px,${y}px) scale(${s})`;
+    setTimeout(() => { entering = false; run(); if (calm) settle(); }, calm ? 0 : 560);
+    await anim(bc, [{ transform: at(tilt.rx, tilt.ry, 0, 0, 1) }, { transform: at(0, 0, dx, dy, k) }], 850, 'cubic-bezier(.75,0,.6,1)');
     await anim(intro, [{ opacity: 1 }, { opacity: 0 }], 200, 'linear');
-    if (view !== '') intro.style.display = 'none';
+    if (view !== '') { intro.style.display = 'none'; tilt.sleep(); }
   };
   const leave = () => {
     intro.style.display = '';
+    tilt.wake();
     for (const el of [intro, bc, ...bc.querySelectorAll('span,.mk'), intro.querySelector('p')]) clear(el);
     anim(bc, [{ transform: 'scale(4)', opacity: 0 }, { transform: 'none', opacity: 1 }], 420, 'cubic-bezier(.2,.7,.2,1)').then(() => clear(bc));
   };
@@ -229,7 +245,7 @@
     app.querySelector('button').focus();
   };
   app.querySelector('button').onclick = () => go(view);
-  const route = hash => {
+  const move = hash => {
     const name = hash.replace(/-app$/, '');
     const host = name !== hash && arts.find(x => x.id === name && x.querySelector('[data-app]'));
     if (host || !app.hidden) launch(host || null);
@@ -246,16 +262,23 @@
     } else if (was === null) { intro.style.display = 'none'; world.inert = false; }
     if (a) show(a, was === null || was === '');
   };
+  const route = hash => {
+    move(hash);
+    if (view === '') { if (intro.style.display !== 'none') tilt.wake(); } else if (intro.style.display === 'none') tilt.sleep();
+    settle();
+  };
   const go = name => {
     route(name);
     const h = name === '' ? '' : '#' + name;
     if (location.hash !== h) { if (h) location.hash = h; else { try { history.pushState(null, '', location.pathname + location.search); } catch { location.hash = ''; } } }
   };
-  bc.onclick = () => go('cards');
+  const tilt = LIVE.card(intro, bc);
+  bc.onclick = () => { if (!tilt.dragged) go('cards'); };
   $('home').onclick = e => { e.preventDefault(); go(''); };
   addEventListener('hashchange', () => route(location.hash.slice(1)));
   addEventListener('popstate', () => route(location.hash.slice(1)));
   addEventListener('resize', measure);
+  document.addEventListener('visibilitychange', settle);
 
   measure();
   route(location.hash.slice(1));

@@ -393,4 +393,13 @@
     root.append(shop, row);
     draw();
   }
+
+  // 함께 한 일: 주점에서 했던 우승 팀 투표
+  {
+    const root = stage('team'), row = el('div', 'chips'), o = out();
+    const T = ['KIA 타이거즈', '삼성 라이온즈', 'LG 트윈스', '두산 베어스', 'KT 위즈', 'SSG 랜더스', '롯데 자이언츠', '한화 이글스', 'NC 다이노스', '키움 히어로즈'];
+    o.innerHTML = '<b>아직 던진 표가 없습니다</b><p>팀 이름을 누르면 표가 들어갑니다.</p>';
+    const bs = T.map(t => { const b = el('button', '', t); b.setAttribute('aria-pressed', false); b.onclick = () => { press(bs, b); o.innerHTML = `<b>${t}에 한 표</b><p>고른 표는 저장하지 않습니다. 마음이 바뀌면 다른 팀을 누르세요.</p>`; }; row.append(b); return b; });
+    root.append(row, o);
+  }
 }

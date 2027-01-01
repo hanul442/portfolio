@@ -394,12 +394,60 @@
     draw();
   }
 
-  // 함께 한 일: 주점에서 했던 우승 팀 투표
+  const won = n => Math.round(n).toLocaleString('ko-KR') + '원';
+  const chips = (root, names, pickIt, first = -1) => {
+    const row = el('div', 'chips'), bs = names.map((n, i) => { const b = el('button', '', n); b.setAttribute('aria-pressed', i === first); b.onclick = () => { press(bs, b); pickIt(i); }; row.append(b); return b; });
+    root.append(row); return bs;
+  };
+
+  // 학생회: 밀린 순서를 어떻게 할지
   {
-    const root = stage('team'), row = el('div', 'chips'), o = out();
+    const root = stage('council'), plan = el('div', 'plan'), o = out(), got = [];
+    const Q = [
+      ['하던 게임', '줄여서 마무리', '끊지 않고 줄여서 마무리했습니다.'],
+      ['학교 정보 퀴즈', '그대로 하기', '새터를 여는 이유와 가장 가까워서 남겼습니다.'],
+      ['다음 게임 하나', '다른 방식으로', '저녁 자리에서 선배 도우미가 짧게 알려 주는 방식으로 바꿨습니다.'],
+    ], A = ['그대로 하기', '줄여서 마무리', '다른 방식으로'];
+    const show = () => {
+      const n = got.filter(x => x !== undefined).length;
+      if (n < 3) { o.innerHTML = `<b>세 가지를 모두 골라 주세요</b><p>${3 - n}개 남았습니다.</p>`; return; }
+      const same = Q.filter((q, i) => A[got[i]] === q[1]).length;
+      o.innerHTML = `<b>${same === 3 ? '그날의 결정과 모두 같습니다' : `그날의 결정과 ${same}개가 같습니다`}</b>` + Q.map(q => `<p>${q[0]}: ${q[2]}</p>`).join('');
+    };
+    Q.forEach((q, i) => { const d = el('div', '', `<b>${q[0]}</b>`); chips(d, A, k => { got[i] = k; show(); }); plan.append(d); });
+    show(); root.append(plan, o);
+  }
+
+  // 주점: 우승 팀 투표
+  {
+    const root = stage('pub'), o = out();
     const T = ['KIA 타이거즈', '삼성 라이온즈', 'LG 트윈스', '두산 베어스', 'KT 위즈', 'SSG 랜더스', '롯데 자이언츠', '한화 이글스', 'NC 다이노스', '키움 히어로즈'];
     o.innerHTML = '<b>아직 던진 표가 없습니다</b><p>팀 이름을 누르면 표가 들어갑니다.</p>';
-    const bs = T.map(t => { const b = el('button', '', t); b.setAttribute('aria-pressed', false); b.onclick = () => { press(bs, b); o.innerHTML = `<b>${t}에 한 표</b><p>고른 표는 저장하지 않습니다. 마음이 바뀌면 다른 팀을 누르세요.</p>`; }; row.append(b); return b; });
-    root.append(row, o);
+    chips(root, T, i => { o.innerHTML = `<b>${T[i]}에 한 표</b><p>고른 표는 저장하지 않습니다. 마음이 바뀌면 다른 팀을 누르세요.</p>`; });
+    root.append(o);
+  }
+
+  // 과제: 금리가 달라질 때의 거래 건수. 계수는 발표 자료의 -241과 -610
+  {
+    const root = stage('study'), id = 'rate-v', lab = el('label', 'line'), inp = el('input'), two = el('div', 'two'), o = el('p', 'tip');
+    lab.htmlFor = id; inp.type = 'range'; inp.id = id; inp.min = -1; inp.max = 1; inp.step = .25; inp.value = .25;
+    o.style.color = 'inherit'; o.textContent = '두 계수는 2021년 5월부터 2025년 2월까지의 강남구와 송파구 자료에서 나왔습니다. 다른 지역이나 지금 시장의 예측이 아닙니다.';
+    const show = () => {
+      const v = +inp.value, f = k => v ? `${v > 0 ? '-' : '+'}${Math.trunc(Math.abs(k * v))}건` : '0건';
+      lab.textContent = v ? `주택담보대출 금리가 ${Math.abs(v)}%p ${v > 0 ? '오르면' : '내리면'}` : '금리가 그대로라면';
+      two.innerHTML = `<div><span>가격이 내리던 때</span><strong>${f(241)}</strong></div><div><span>가격이 오르던 때</span><strong>${f(610)}</strong></div>`;
+    };
+    two.setAttribute('aria-live', 'polite');
+    inp.oninput = show; show(); root.append(lab, inp, two, o);
+  }
+
+  // 상하이: 낱개 판매가 있을 때와 없을 때
+  {
+    const root = stage('shanghai'), o = out(), S = 4 * 9900 + 4 * 15900, C = 111077, TOT = 166800;
+    const show = i => {
+      const r = i ? TOT : S, p = r - C;
+      o.innerHTML = `<p>들어온 돈 ${won(r)}, 쓴 돈 ${won(C)}</p><div class="big2">${p < 0 ? '-' : '+'}${won(Math.abs(p))}</div><small>${i ? '현장에서 낱개 판매를 더한 실제 결과입니다. 보고서에는 끝자리를 맞춰 55,725원으로 적었습니다.' : '싱글 세트 4개와 커플 세트 4개만 팔았다고 보고 계산한 값입니다.'}</small>`;
+    };
+    chips(root, ['세트만', '낱개까지'], show, 0); show(0); root.append(o);
   }
 }

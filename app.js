@@ -17,8 +17,18 @@
     if (open) return LIVE.on(open.querySelector('.hero'), open.id);
     const i = list[mod(Math.round(pos), list.length)], c = cards[i];
     if (view !== 'cards' || raf || y0 !== null && moved || flipped === c) return LIVE.off();
-    LIVE.on(c.querySelector('.face'), arts[i].id);
+    LIVE.on(c.querySelector('.face'), arts[i].id, auto && list.length > 1 ? next : null);
+    tint(Math.round(pos));
   };
+  // 카드의 움직임이 한 번 끝나면 다음 카드로 넘어간다. 손을 대고 있으면 기다린다
+  let auto = !calm, held = false;
+  const ring = $('auto').querySelectorAll('circle')[1];
+  const next = () => { if (held || view !== 'cards' || flipped || deck.contains(document.activeElement) && document.activeElement.matches(':focus-visible')) return false; step(1); return true; };
+  LIVE.progress = k => { ring.style.strokeDashoffset = 100 - 100 * k; };
+  $('auto').hidden = calm;
+  $('auto').onclick = () => { auto = !auto; $('auto').setAttribute('aria-pressed', auto); $('auto').setAttribute('aria-label', auto ? '저절로 넘기기 멈추기' : '저절로 넘기기'); LIVE.progress(0); LIVE.off(); settle(); };
+  const TINT = { gnomon: '#3f6ec2', triad: '#7d9a45', hangeoreum: '#86bfa4', study: '#22aba6', eighteen: '#c2913a', council: '#f2a465', worknever: '#5078c8', pub: '#3fa277', watchfloor: '#3a86ad', shanghai: '#f2604f', scp: '#a5823a', bapjip: '#d6434a', election: '#6a6be0', clip: '#b8975a', about: '#e8806a' };
+  const tint = i => { world.style.setProperty('--a', TINT[arts[list[mod(i, list.length)]].id]); world.style.setProperty('--z', TINT[arts[list[mod(i + 1, list.length)]].id]); };
   const flip = c => {
     if (flipped === c) return;
     flipped?.classList.remove('back');
@@ -55,6 +65,7 @@
     x.innerHTML = '<svg viewBox="0 0 18 18"><path d="M2 2 16 16M16 2 2 16"/></svg>';
     x.onclick = () => go('cards');
     a.prepend(x);
+    a.querySelectorAll('.toc button').forEach(b => { b.onclick = () => $(b.dataset.to).scrollIntoView({ behavior: calm ? 'auto' : 'smooth' }); });
     return c;
   });
   let list = arts.map((_, i) => i);
@@ -98,7 +109,7 @@
     raf = requestAnimationFrame(tick);
   };
   const run = () => {
-    if (calm) { pos = goal; draw(); return; }
+    if (calm) { pos = goal; draw(); settle(); return; }
     if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); settle(); }
   };
   const turnTo = i => {
@@ -137,6 +148,7 @@
   let y0 = null, p0 = 0, yl = 0, tl = 0, v = 0;
   deck.addEventListener('pointerdown', e => {
     if (e.button) return;
+    held = true;
     y0 = yl = e.clientY; p0 = pos; tl = e.timeStamp; v = 0; moved = false;
   });
   deck.addEventListener('pointermove', e => {
@@ -151,6 +163,7 @@
     settle();
   });
   const drop = () => {
+    held = false;
     if (y0 === null) return;
     y0 = null;
     deck.classList.remove('drag');
@@ -225,6 +238,7 @@
   const hide = async () => {
     const a = open, i = arts.indexOf(a);
     open = null;
+    flip(null);
     world.inert = false;
     cards[i].focus({ preventScroll: true });
     await anim(a, [{ clipPath: 'inset(0px 0px 0px 0px round 0px)', opacity: 1 }, { clipPath: edge(i), opacity: 1, offset: .8 }, { clipPath: edge(i), opacity: 0 }], 400, 'cubic-bezier(.3,0,.1,1)');

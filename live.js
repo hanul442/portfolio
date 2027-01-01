@@ -25,7 +25,7 @@ const LIVE = (() => {
   };
   const flow = (f, t, tx = 0, ty = 0, px = .5, py = .5, pk = 0) => {
     const { w, h, src, out } = f, o = out.data, k = Math.min(1, t / 1.6);
-    const lx = .5 - tx * .55, ly = .3 - ty * .5;
+    const z = 1 - .14 * k, lx = .5 - tx * .55, ly = .3 - ty * .5;
     for (let y = 0, i = 0; y < h; y++) {
       const v = (y + .5) / h, a = Math.sin(v * 4.2 + t * .6) * .034 * k, lv = (v - ly) * (v - ly);
       for (let x = 0; x < w; x++, i += 4) {
@@ -36,6 +36,9 @@ const LIVE = (() => {
           const du = u - px, dv = v - py, g = Math.exp(-(du * du * 2.5 + dv * dv) * 9) * pk;
           su -= du * .45 * g; sv -= dv * .45 * g;
         }
+        // 가장자리를 넘으면 거울처럼 되비춰 띠가 생기지 않게 한다
+        su = Math.abs(.5 + (su - .5) * z); sv = Math.abs(.5 + (sv - .5) * z);
+        if (su > 1) su = 2 - su; if (sv > 1) sv = 2 - sv;
         const fx = clamp(su * w - .5, 0, w - 1.001), fy = clamp(sv * h - .5, 0, h - 1.001);
         const x0 = fx | 0, y0 = fy | 0, ax = fx - x0, ay = fy - y0, p = (y0 * w + x0) * 4, q = p + w * 4;
         const l = Math.exp(-((u - lx) * (u - lx) * 2.2 + lv) * 6) * .2 * k;

@@ -429,7 +429,7 @@
 
   // 과제: 금리가 달라질 때의 거래 건수. 계수는 발표 자료의 -241과 -610
   {
-    const root = stage('study'), id = 'rate-v', lab = el('label', 'line'), inp = el('input'), two = el('div', 'two'), o = el('p', 'tip');
+    const root = stage('homes'), id = 'rate-v', lab = el('label', 'line'), inp = el('input'), two = el('div', 'two'), o = el('p', 'tip');
     lab.htmlFor = id; inp.type = 'range'; inp.id = id; inp.min = -1; inp.max = 1; inp.step = .25; inp.value = .25;
     o.style.color = 'inherit'; o.textContent = '두 계수는 2021년 5월부터 2025년 2월까지의 강남구와 송파구 자료에서 나왔습니다. 다른 지역이나 지금 시장의 예측이 아닙니다.';
     const show = () => {

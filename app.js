@@ -27,7 +27,7 @@
   LIVE.progress = k => { ring.style.strokeDashoffset = 100 - 100 * k; };
   $('auto').hidden = calm;
   $('auto').onclick = () => { auto = !auto; $('auto').setAttribute('aria-pressed', auto); $('auto').setAttribute('aria-label', auto ? '저절로 넘기기 멈추기' : '저절로 넘기기'); LIVE.progress(0); LIVE.off(); settle(); };
-  const TINT = { gnomon: '#3f6ec2', triad: '#7d9a45', hangeoreum: '#86bfa4', study: '#22aba6', eighteen: '#c2913a', council: '#f2a465', worknever: '#5078c8', pub: '#3fa277', watchfloor: '#3a86ad', shanghai: '#f2604f', scp: '#a5823a', bapjip: '#d6434a', election: '#6a6be0', clip: '#b8975a', about: '#e8806a' };
+  const TINT = { gnomon: '#3f6ec2', triad: '#7d9a45', hangeoreum: '#86bfa4', homes: '#22aba6', beer: '#e0a23c', rates: '#3f8fc0', africa: '#e08a3a', steel: '#d9743a', campus: '#5fc0b8', eighteen: '#c2913a', council: '#f2a465', worknever: '#5078c8', pub: '#3fa277', watchfloor: '#3a86ad', shanghai: '#f2604f', scp: '#a5823a', bapjip: '#d6434a', election: '#6a6be0', clip: '#b8975a', about: '#e8806a' };
   const tint = i => { world.style.setProperty('--a', TINT[arts[list[mod(i, list.length)]].id]); world.style.setProperty('--z', TINT[arts[list[mod(i + 1, list.length)]].id]); };
   const flip = c => {
     if (flipped === c) return;
